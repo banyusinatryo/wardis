@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Monitoring Transaksi Platform</h1>
+    <p class="text-xs text-slate-500 mt-1">Pantau seluruh alur pemesanan produk, nomor resi pengiriman, dan status pembayaran Midtrans.</p>
+  </div>
+</div>
+
+<!-- Filter Status Tabs -->
+<div class="flex flex-wrap items-center gap-2 mb-6 border-b border-slate-200 pb-3">
+  <a href="/admin/orders" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Semua Transaksi
+  </a>
+  <a href="/admin/orders?status=Menunggu+Pembayaran" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'Menunggu Pembayaran' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Menunggu Pembayaran
+  </a>
+  <a href="/admin/orders?status=Diproses" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'Diproses' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Diproses
+  </a>
+  <a href="/admin/orders?status=Dikirim" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'Dikirim' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Dikirim
+  </a>
+  <a href="/admin/orders?status=Selesai" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'Selesai' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Selesai
+  </a>
+</div>
+
+<!-- Orders List -->
+<div class="space-y-4">
+  <% if (orders.length === 0) { %>
+    <div class="bg-white rounded-xl border border-slate-200/80 p-12 text-center text-slate-400 text-xs">
+      Belum ada transaksi dengan filter ini.
+    </div>
+  <% } else { %>
+    <% orders.forEach(ord => { %>
+      <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 hover:border-slate-300 transition-all">
+        <!-- Order Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3.5 border-b border-slate-100 gap-2">
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded border border-blue-100">
+              #<%= ord.id %>
+            </span>
+            <span class="text-xs text-slate-400">&bull;</span>
+            <span class="text-xs font-medium text-slate-600">Pembeli: <strong class="text-slate-800"><%= ord.namaPembeli %></strong> (<%= ord.emailPembeli %>)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400"><%= ord.tanggal %></span>
+            <span class="inline-block px-2.5 py-1 text-[11px] font-semibold rounded-full 
+              <%= ord.status_pesanan === 'Selesai' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 
+                 ord.status_pesanan === 'Diproses' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 
+                 ord.status_pesanan === 'Dikirim' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 
+                 'bg-amber-50 text-amber-700 border border-amber-200' %>">
+              <%= ord.status_pesanan %>
+            </span>
+          </div>
+        </div>
+
+        <!-- Order Items Breakdown -->
+        <div class="py-3.5 space-y-2 text-xs">
+          <% ord.details.forEach(item => { %>
+            <div class="flex items-center justify-between text-slate-700">
+              <div class="flex items-center gap-2">
+                <span class="font-medium text-slate-900"><%= item.nama_produk %></span>
+                <span class="text-[11px] text-slate-400">(Toko: <%= item.nama_toko || 'Karya Netra' %>)</span>
+                <span class="text-xs text-slate-500 font-semibold">&times; <%= item.jumlah %></span>
+              </div>
+              <div class="font-mono font-medium text-slate-800">
+                Rp <%= Number(item.subtotal).toLocaleString('id-ID') %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <!-- Order Summary & Shipping Footer -->
+        <div class="pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500 gap-3">
+          <div class="space-y-0.5">
+            <div>📍 <strong>Alamat:</strong> <%= ord.alamat_pengiriman %></div>
+            <div>🚚 <strong>Metode Bayar:</strong> <%= ord.metode_pembayaran %> | <strong>No. Resi:</strong> <span class="font-mono text-slate-700 font-semibold"><%= ord.nomor_resi || '-' %></span></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-400">Total Tagihan Transaksi:</div>
+            <div class="text-base font-extrabold text-blue-700">
+              Rp <%= Number(ord.total_harga).toLocaleString('id-ID') %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

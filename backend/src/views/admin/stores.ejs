@@ -1,0 +1,132 @@
+<%- include('partials/header') %>
+
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Verifikasi Toko Penjual Tunanetra</h1>
+    <p class="text-xs text-slate-500 mt-1">Validasi pendaftaran toko binaan penyandang tunanetra & low vision di platform WARDIS.</p>
+  </div>
+</div>
+
+<% if (msg) { %>
+  <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 shadow-sm">
+    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    <%= msg %>
+  </div>
+<% } %>
+
+<!-- Filter Tabs -->
+<div class="flex items-center gap-2 mb-6 border-b border-slate-200 pb-3">
+  <a href="/admin/stores" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Semua Toko
+  </a>
+  <a href="/admin/stores?status=pending" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'pending' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Menunggu Verifikasi
+  </a>
+  <a href="/admin/stores?status=verified" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'verified' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Terverifikasi
+  </a>
+  <a href="/admin/stores?status=rejected" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors <%= currentFilter === 'rejected' ? 'bg-rose-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' %>">
+    Ditolak
+  </a>
+</div>
+
+<!-- Stores Table -->
+<div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+          <th class="py-3 px-4">Nama Toko & Kota</th>
+          <th class="py-3 px-4">Pemilik & Komunitas</th>
+          <th class="py-3 px-4">Total Produk</th>
+          <th class="py-3 px-4">Status Verifikasi</th>
+          <th class="py-3 px-4">Catatan</th>
+          <th class="py-3 px-4 text-right">Aksi Validasi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% if (stores.length === 0) { %>
+          <tr>
+            <td colspan="6" class="text-center py-10 text-slate-400">
+              Tidak ada data toko yang cocok dengan filter.
+            </td>
+          </tr>
+        <% } else { %>
+          <% stores.forEach(store => { %>
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="py-3.5 px-4">
+                <div class="flex items-start gap-3">
+                  <% if (store.foto_toko) { %>
+                    <img src="<%= store.foto_toko %>" alt="Logo <%= store.nama_toko %>" class="w-11 h-11 rounded-lg object-cover border border-slate-200 flex-shrink-0" />
+                  <% } else { %>
+                    <div class="w-11 h-11 rounded-lg bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center font-bold text-sm flex-shrink-0">
+                      <%= store.nama_toko ? store.nama_toko.charAt(0).toUpperCase() : 'T' %>
+                    </div>
+                  <% } %>
+                  <div>
+                    <div class="font-bold text-slate-900 text-sm"><%= store.nama_toko %></div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">📍 <%= store.kota %> &bull; <%= store.alamat_toko %></div>
+                    <% if (store.deskripsi_toko) { %>
+                      <div class="text-[11px] text-slate-400 mt-1 line-clamp-2 max-w-xs"><%= store.deskripsi_toko %></div>
+                    <% } %>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="font-semibold text-slate-800"><%= store.namaPemilik %></div>
+                <div class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  <%= store.jenis_disabilitas %>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5"><%= store.pemilikEmail %> &bull; <%= store.pemilikNoHp %></div>
+              </td>
+              <td class="py-3.5 px-4 font-semibold text-slate-700">
+                <%= store.totalProduk %> Produk
+              </td>
+              <td class="py-3.5 px-4">
+                <% if (store.is_verified === 1) { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                    Terverifikasi
+                  </span>
+                <% } else if (store.is_verified === -1) { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                    ✕ Ditolak
+                  </span>
+                <% } else { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    ⏳ Menunggu Verifikasi
+                  </span>
+                <% } %>
+              </td>
+              <td class="py-3.5 px-4 text-slate-500 max-w-xs text-[11px]">
+                <%= store.catatan_verifikasi || '-' %>
+              </td>
+              <td class="py-3.5 px-4 text-right">
+                <div class="flex items-center justify-end gap-1.5">
+                  <% if (store.is_verified !== 1) { %>
+                    <form action="/admin/stores/<%= store.id %>/verify" method="POST" onsubmit="return confirm('Verifikasi toko <%= store.nama_toko %>?')">
+                      <input type="hidden" name="catatan" value="Diverifikasi resmi lewat Dashboard Admin WARDIS">
+                      <button type="submit" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold shadow-sm transition-colors">
+                        Setujui
+                      </button>
+                    </form>
+                  <% } %>
+                  <% if (store.is_verified !== -1) { %>
+                    <form action="/admin/stores/<%= store.id %>/reject" method="POST" onsubmit="return confirm('Tolak pengajuan toko <%= store.nama_toko %>?')">
+                      <input type="hidden" name="catatan" value="Dokumen kartu disabilitas tidak valid atau belum lengkap">
+                      <button type="submit" class="px-2.5 py-1 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 rounded text-[11px] font-semibold transition-colors">
+                        Tolak
+                      </button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
